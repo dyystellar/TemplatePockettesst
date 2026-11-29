@@ -6,16 +6,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        with: {distribution: temurin, java-version: '17'}
+        with: {distribution: temurin, java-version: '21'}
       - name: Swap in PocketUI
         run: |
           rm -rf src/main/java
           unzip -o pocketui-src.zip
           sed -i -E 's/^(use_mixins) *=.*/\1 = false/; s/^(generate_mixins_json) *=.*/\1 = false/; s/^(is_coremod) *=.*/\1 = false/; s/^(mod_id) *=.*/\1 = pocketui/; s/^(mod_name) *=.*/\1 = Pocket UI/' gradle.properties
+          sed -i "s/1\.3\.35/1.4.1/g" build.gradle settings.gradle
+          sed -i '/distributionSha256Sum/d' gradle/wrapper/gradle-wrapper.properties
+          sed -i -E 's#gradle-[0-9.]+-(bin|all)\.zip#gradle-8.10.1-bin.zip#' gradle/wrapper/gradle-wrapper.properties
       - name: Build
         run: |
-          export JAVA_HOME="$JAVA_HOME_17_X64"
-          export PATH="$JAVA_HOME/bin:$PATH"
           chmod +x gradlew
           ./gradlew build --no-daemon
       - uses: actions/upload-artifact@v4

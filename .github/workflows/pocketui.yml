@@ -1,0 +1,22 @@
+name: Build PocketUI
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - name: Swap in PocketUI
+        run: |
+          rm -rf src/main/java
+          unzip -o pocketui-src.zip
+          sed -i -E 's/^(use_mixins) *=.*/\1 = false/; s/^(generate_mixins_json) *=.*/\1 = false/; s/^(is_coremod) *=.*/\1 = false/; s/^(mod_id) *=.*/\1 = pocketui/; s/^(mod_name) *=.*/\1 = Pocket UI/' gradle.properties
+      - name: Build
+        run: |
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          chmod +x gradlew
+          ./gradlew build --no-daemon
+      - uses: actions/upload-artifact@v4
+        with: {name: pocketui-jar, path: build/libs/*.jar}
